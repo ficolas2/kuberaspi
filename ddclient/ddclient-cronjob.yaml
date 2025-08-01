@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ddclient
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: ddclient
+            image: ficolas/ddclient:latest
+            volumeMounts:
+            - name: config
+              mountPath: /etc/ddclient/ddclient.conf
+              subPath: ddclient.conf
+          volumes:
+          - name: config
+            secret:
+              secretName: ddclient-conf
+          restartPolicy: OnFailure

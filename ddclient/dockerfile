@@ -1,0 +1,37 @@
+FROM debian:bookworm-slim
+
+# dependencies
+RUN apt-get update && \
+    apt-get install -y \
+        wget \
+        curl \
+        perl \
+        make \
+        gcc \
+        libdata-validate-ip-perl \
+        libjson-any-perl \
+        libio-socket-ssl-perl \
+        libnet-ssleay-perl \
+        libnet-dns-perl \
+        libnet-inet6glue-perl \
+        libdata-validate-domain-perl \
+        libmodule-load-perl \
+        libparams-validate-perl \
+        libmime-lite-perl \
+        libio-socket-inet6-perl \
+        libsocket6-perl && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# ddclient
+WORKDIR /tmp
+RUN wget https://github.com/ddclient/ddclient/releases/download/v4.0.0/ddclient-4.0.0.tar.gz && \
+    tar -xzf ddclient-4.0.0.tar.gz && \
+    cd ddclient-4.0.0 && \
+    ./configure --prefix=/usr --sysconfdir=/etc/ddclient && \
+    make && \
+    make install
+
+RUN mkdir -p /etc/ddclient
+
+CMD ["ddclient", "-foreground", "-verbose", "-file", "/etc/ddclient/ddclient.conf"]
